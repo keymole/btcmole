@@ -29,24 +29,24 @@ of being that one.
 ```
 # 1. Full throttle! Unleash every GPU you have on Bitcoin Puzzle #71
 #    — and let the CPU join in too.
-bm100 bf -pz 71 +cpu +cuda +amdgpu
+bm101 bf -pz 71 +cpu +cuda +amdgpu
 
 # 2. Recover a forgotten wallet — known address, known approximate range.
-bm100 bf --address 1XYZ... --range 100000:1FFFFF +cpu +cuda
+bm101 bf --address 1XYZ... --range 100000:1FFFFF +cpu +cuda
 
 # 3. Dig in the public pool and earn pool-time.
 #    (Launch the @BtcMoleBot mini-app to obtain a session number.)
-bm100 dig -s <session>
+bm101 dig -s <session>
 
 # 4. Reserve a small slice of an AMD GPU that also drives a monitor.
 #    Cutting the GPU load by 5–20% on a card that runs your desktop
 #    can speed digging up overall (less GPU↔compositor contention)
 #    and keeps the UI responsive.
-bm100 dig -s <session> -cpu -cuda +amdgpu:90%
+bm101 dig -s <session> -cpu -cuda +amdgpu:90%
 ```
 
-On Linux / macOS prepend `./` to the binary name (`./bm100 ...`).
-Substitute your actual release number for `099` (see
+On Linux / macOS prepend `./` to the binary name (`./bm101 ...`).
+Substitute your actual release number for `101` (see
 [A note on the executable name](#a-note-on-the-executable-name)).
 
 ## Features
@@ -92,6 +92,13 @@ Substitute your actual release number for `099` (see
 BtcMole 1.0.0 uses wave64 and round-robin wave scheduling in its GPU kernel
 for `dig` and `bf` on `gfx1201`. A paired kernel benchmark on an RX 9070
 showed about 7% higher throughput compared with BtcMole 0.9.9.
+
+### Kangaroo acceleration on AMD RDNA 4
+
+BtcMole 1.0.1 uses a cooperative wave32 kernel for `kang` and `jump` on
+`gfx12`. Each workgroup runs 23 jump waves and one batch inversion wave,
+with signed jump coordinates in local data share and batched journal reads.
+The kernel was verified against the CPU implementation on an RX 9070.
 
 ## Performance
 
@@ -181,15 +188,15 @@ binary:
 | `_gpu`          | yes    | yes | Mixed NVIDIA + AMD machine (or you don't know in advance). |
 
 Example: on a Linux box with an NVIDIA RTX card take
-[`linux/bm100.linux_amd64_cuda.zip`](linux/bm100.linux_amd64_cuda.zip);
+[`linux/bm101.linux_amd64_cuda.zip`](linux/bm101.linux_amd64_cuda.zip);
 on a Linux box with an AMD card take
-[`linux/bm100.linux_amd64_amdgpu.zip`](linux/bm100.linux_amd64_amdgpu.zip);
+[`linux/bm101.linux_amd64_amdgpu.zip`](linux/bm101.linux_amd64_amdgpu.zip);
 on a Linux box with both — take
-[`linux/bm100.linux_amd64_gpu.zip`](linux/bm100.linux_amd64_gpu.zip).
+[`linux/bm101.linux_amd64_gpu.zip`](linux/bm101.linux_amd64_gpu.zip).
 
 The CPU-only build
-([`linux/bm100.linux_amd64.zip`](linux/bm100.linux_amd64.zip) /
-[`windows/bm100.windows_amd64.zip`](windows/bm100.windows_amd64.zip))
+([`linux/bm101.linux_amd64.zip`](linux/bm101.linux_amd64.zip) /
+[`windows/bm101.windows_amd64.zip`](windows/bm101.windows_amd64.zip))
 is the smallest and has no GPU runtime requirements at all — useful on
 servers / VPS with no GPU. The GPU builds also work fine without a
 GPU (they just fall back to CPU), but they are larger because they
@@ -204,10 +211,10 @@ the driver is installed in a non-standard location, set the
 and only that path will be used, e.g.
 `BM_CUDA_LIB=/opt/cuda/lib64/libcuda.so`.
 
-For the other platforms ([Linux arm](linux/bm100.linux_arm.zip),
-[Linux arm64](linux/bm100.linux_arm64.zip),
-[macOS arm64](macos/bm100.darwin_arm64.zip),
-[macOS x86-64](macos/bm100.darwin_amd64.zip)) only the CPU build is
+For the other platforms ([Linux arm](linux/bm101.linux_arm.zip),
+[Linux arm64](linux/bm101.linux_arm64.zip),
+[macOS arm64](macos/bm101.darwin_arm64.zip),
+[macOS x86-64](macos/bm101.darwin_amd64.zip)) only the CPU build is
 published — there is no `_cuda` / `_amdgpu` / `_gpu` variant for
 those.
 
@@ -216,21 +223,21 @@ those.
 Every release of the program ships with the version number baked into
 the executable file name: `bmXXX`, where `XXX` is the three-digit
 version. For example, the current release
-[`linux/bm100.linux_amd64.zip`](linux/bm100.linux_amd64.zip) unpacks
-to an executable called `bm100`. The next release will be
-named `bm101`, then `bm102`, and so on.
+[`linux/bm101.linux_amd64.zip`](linux/bm101.linux_amd64.zip) unpacks
+to an executable called `bm101`. The next release will be
+named `bm102`, then `bm103`, and so on.
 
 In the command examples below the program is therefore invoked as
 `bmXXX` — substitute the actual version of the binary you have
-downloaded. For instance, if you are using release 1.0.0 the commands
-look like `bm100 bf ...` and `bm100 dig ...`.
+downloaded. For instance, if you are using release 1.0.1 the commands
+look like `bm101 bf ...` and `bm101 dig ...`.
 
 The exact form of the command also depends on your operating system:
 
 - On **Linux** and **macOS** the executable in the current directory
-  is invoked with a leading `./`, e.g. `./bm100 bf -pz 71`.
+  is invoked with a leading `./`, e.g. `./bm101 bf -pz 71`.
 - On **Windows** the leading `./` is not used; the command is simply
-  `bm100 bf -pz 71` (or `bm100.exe bf -pz 71`).
+  `bm101 bf -pz 71` (or `bm101.exe bf -pz 71`).
 
 The examples in the rest of this document are written without `./`
 for brevity; add it on Linux/macOS.
@@ -322,7 +329,7 @@ the program once against a small Bitcoin puzzle whose answer is
 already public. For example:
 
 ```
-bm100 bf -pz 30
+bm101 bf -pz 30
 ```
 
 This finishes in seconds on any modern hardware. The console will
@@ -358,7 +365,7 @@ A few things to keep in mind:
   old `bmXXX` file is **not** deleted; you can remove it manually
   once you are sure the new version works.
 - After the upgrade, run the program using the new file name (e.g.
-  `./bm101 dig -s ...` instead of `./bm100 dig -s ...`).
+  `./bm102 dig -s ...` instead of `./bm101 dig -s ...`).
 - Map and state files (`bf_*.map`, `bf_*.{cpu,cuda_N,amdgpu_N}.state`)
   are kept and are picked up by the new version, so your bruteforce
   progress is preserved.
